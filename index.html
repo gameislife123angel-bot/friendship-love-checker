@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Friendship & Love Checker V2</title>
+
+<style>
+body {
+  margin:0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(-45deg,#ff6ec4,#7873f5,#42e695,#f093fb);
+  background-size: 400% 400%;
+  animation: gradient 10s ease infinite;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  overflow:hidden;
+}
+
+@keyframes gradient {
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+.card {
+  backdrop-filter: blur(15px);
+  background: rgba(255,255,255,0.15);
+  padding:40px;
+  border-radius:20px;
+  text-align:center;
+  color:white;
+  width:350px;
+  box-shadow:0 0 30px rgba(0,0,0,0.2);
+}
+
+button {
+  padding:10px 25px;
+  border:none;
+  border-radius:25px;
+  margin:10px;
+  cursor:pointer;
+  font-weight:bold;
+  transition:0.3s;
+}
+
+button:hover { transform:scale(1.1); }
+
+input {
+  padding:10px;
+  width:80%;
+  margin:8px;
+  border-radius:20px;
+  border:none;
+}
+
+.hidden { display:none; }
+
+.progress {
+  width:100%;
+  height:8px;
+  background:rgba(255,255,255,0.3);
+  border-radius:10px;
+  margin-top:15px;
+  overflow:hidden;
+}
+
+.bar {
+  height:100%;
+  width:0%;
+  background:white;
+  transition:width 5s linear;
+}
+
+.result {
+  font-size:28px;
+  margin-top:20px;
+  animation:pop 0.5s ease;
+}
+
+@keyframes pop {
+  from{transform:scale(0.5); opacity:0;}
+  to{transform:scale(1); opacity:1;}
+}
+
+.shake {
+  animation:shake 0.5s;
+}
+
+@keyframes shake {
+  0%{transform:translateX(0);}
+  25%{transform:translateX(-5px);}
+  50%{transform:translateX(5px);}
+  75%{transform:translateX(-5px);}
+  100%{transform:translateX(0);}
+}
+
+</style>
+</head>
+<body>
+
+<div class="card" id="card">
+  <h2>Welcome!</h2>
+  <h3>Friendship & Love Checker</h3>
+
+  <div id="menu">
+    <button onclick="setMode('Friendship')">🤝 Friendship</button>
+    <button onclick="setMode('Love')">❤️ Love</button>
+  </div>
+
+  <div id="form" class="hidden">
+    <input id="name1" placeholder="First Name"><br>
+    <input id="name2" placeholder="Second Name"><br>
+    <button onclick="check()">Check</button>
+  </div>
+
+  <div id="loading" class="hidden">
+    Connecting...
+    <div class="progress"><div class="bar" id="bar"></div></div>
+  </div>
+
+  <div id="result" class="result"></div>
+</div>
+
+<audio id="sound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+
+<script>
+
+let mode="";
+let scriptURL="https://script.google.com/macros/s/AKfycbykhUajmoxnyRCEtYmutfNBsINQqTtIO1zeMseFCzATAFSTV5IdKo6wEtWJLcGskYy20w/exec";
+
+function setMode(type){
+  mode=type;
+  document.getElementById("form").classList.remove("hidden");
+}
+
+function check(){
+  let n1=document.getElementById("name1").value.trim();
+  let n2=document.getElementById("name2").value.trim();
+
+  if(!n1 || !n2) return alert("Enter names");
+
+  document.getElementById("loading").classList.remove("hidden");
+  document.getElementById("result").innerHTML="";
+  document.getElementById("bar").style.width="100%";
+
+  setTimeout(()=>{
+    fetch(`${scriptURL}?sheet=${mode}&name1=${n1}&name2=${n2}`)
+    .then(res=>res.json())
+    .then(data=>{
+      let percentage=data.percentage;
+      if(percentage==null){
+        percentage=Math.floor(Math.random()*101);
+      }
+
+      let emoji = mode=="Friendship" ? "🤝" : "❤️";
+      let card=document.getElementById("card");
+      card.classList.add("shake");
+
+      setTimeout(()=>{
+        card.classList.remove("shake");
+        document.getElementById("loading").classList.add("hidden");
+        document.getElementById("bar").style.width="0%";
+        document.getElementById("result").innerHTML=
+          `${emoji} ${percentage}%`;
+        document.getElementById("sound").play();
+      },500);
+
+    });
+  },5000);
+}
+
+</script>
+
+</body>
+</html>
